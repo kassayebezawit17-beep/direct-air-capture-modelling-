@@ -1,77 +1,83 @@
-# direct-air-capture-modelling-
-Computational investigation of adsorption-based Direct Air Capture systems using the pyDAC framework.
-A computational investigation into the performance and energy efficiency of adsorption-based Direct Air Capture (DAC) systems.
+Is Direct Air Capture Worth the Energy?
 
-1. Project Overview
+A computational investigation into the energy efficiency of adsorption-based Direct Air Capture, built as part of my TKS project on carbon capture.
 
-Direct Air Capture (DAC) is an emerging carbon removal technology that extracts carbon dioxide directly from ambient air.
+The Problem
 
-However, atmospheric CO₂ exists at a relatively low concentration, making its separation energy-intensive. The challenge is therefore not simply to capture carbon dioxide, but to develop systems capable of doing so efficiently and at scale.
+Picture a bathtub slowly filling with water. Cutting emissions is rather like turning down the tap; carbon capture is an attempt to bail some of the water out before the tub overflows. But bailing costs effort, and effort costs energy.
 
-This project investigates the engineering principles behind adsorption-based DAC systems using the open-source pyDAC simulation framework.
+Direct Air Capture (DAC) extracts carbon dioxide directly from ambient air. The difficulty is arithmetic: air contains only about 420 parts per million of CO₂. To capture a tonne, an enormous quantity of air must be moved, and the CO₂ must then be coaxed out of the sorbent that caught it. A technology may succeed in the laboratory and still fail in the world, if the energy it consumes exceeds what it is worth.
 
-2. Research Question
+The Question
 
-How do operating conditions influence the performance and energy requirements of adsorption-based Direct Air Capture systems?
+How do operating conditions affect the energy required by an adsorption-based DAC system, and at what point does that energy cost outweigh the carbon removed?
 
-3. Technical Background
+How the System Works
 
-The project focuses on packed-bed adsorption systems.
+A Temperature-Vacuum Swing Adsorption (TVSA) cycle has three stages.
 
-These systems operate through three fundamental processes:
+Adsorption: Air passes through a bed of solid sorbent, which binds CO₂ at ambient temperature.
 
-Adsorption: Atmospheric air passes through a packed bed containing a sorbent that captures CO₂.
+Regeneration: The bed is heated and placed under vacuum, releasing the CO₂ in a concentrated stream.
 
-Regeneration: The sorbent is regenerated using heat, vacuum, or other process conditions to release captured CO₂.
+Reuse: The sorbent is cooled and the cycle begins again.
 
-Reuse: The regenerated sorbent can be used in subsequent capture cycles.
+The energy bill arrives in three parts: the heat to warm the sorbent, the heat to break the bonds holding the CO₂, and the electricity to run the vacuum pump and fans. Optimisation is the art of making these costs smaller without making the capture smaller with them.
 
-The system involves coupled mass, energy and momentum balances.
+What This Repository Contains
 
-4. Computational Framework
+sweep.py is a one-at-a-time sensitivity analysis of specific energy (kWh per tonne of CO₂) against desorption temperature, vacuum pressure, adsorption time, heat recovery, heat of adsorption and the carbon intensity of the energy source.
 
-pyDAC — Python Direct Air Capture Simulator
+tvsa_dac.py is a simplified single-bed cycle model, using a Langmuir isotherm, a kinetic approach to equilibrium and an energy balance. It also contains a multi-objective search that finds the Pareto front between low energy and high productivity.
 
-Repository: https://github.com/process-intensification-lab/pyDAC
+sensitivity.png is the output of the sweep.
 
-pyDAC provides computational modelling of adsorption cycles in one-dimensional and two-dimensional packed beds.
+I also studied pyDAC, an open-source framework for simulating DAC in one- and two-dimensional packed beds (Galanti, Roghair & van Sint Annaland, 2026), as the reference standard for a fuller model.
 
-It includes tools for:
+[Insert sensitivity.png here: Insert → Image → Upload from computer]
 
-Simulating adsorption and regeneration cycles.
+What the Model Suggests
 
-Examining process performance indicators.
+These are trends, not measurements (see Section 6).
 
-Investigating operating conditions.
+Vacuum pressure is the strongest lever in the baseline case. A deeper vacuum releases more CO₂ per cycle, though the pump demands its due.
 
-Exploring multi-objective optimisation using NSGA-II.
+Desorption temperature and adsorption time each have an optimum. Too little and capture suffers; too much and energy is wasted. The best design sits between the extremes.
 
-5. Proposed Methodology
+The energy source decides whether the exercise is worthwhile. In the baseline, the system captures more CO₂ than it emits only if its energy emits less than roughly 0.37 kg CO₂ per kWh. Powered by renewables or waste heat, it is clearly net-negative. Powered by coal, it is an elaborate way of making the problem worse.
 
-Examine the pyDAC framework and its first tutorial.
+Limitations
 
-Reproduce a baseline adsorption simulation.
+A model is not an experiment. Its answers are only as good as its assumptions, and mine are considerable.
 
-Identify an operating parameter to investigate.
+The sorbent parameters are placeholders, not measured data. Absolute energy figures are illustrative; the relationships between variables are the useful output.
 
-Compare the baseline with a modified operating condition.
+I attempted to use public isotherm data (NIST/ARPA-E, amine-functionalised MWCNT; see References). It proved unsuitable: it covers 0.05 to 1 bar at a single temperature, whereas DAC operates near 0.0004 bar. Extrapolating across that gap is unreliable, and two reasonable curve fits disagreed by a factor of about 25.
 
-Interpret the implications for capture performance and energy efficiency.
+The heat of adsorption is assumed rather than fitted.
 
-6. Engineering Significance
+Humidity is ignored. Water co-adsorbs on real sorbents and raises real energy demand considerably.
 
-Carbon capture technologies must balance several competing objectives. Improving capture performance does not necessarily reduce energy consumption or improve productivity.
+The bed is treated as a single lumped unit, without spatial variation or pressure drop.
 
-Computational modelling offers a means of investigating these trade-offs before physical implementation.
+Next Steps
 
-7. Project Status
+First, replace the placeholders with isotherms measured at DAC-relevant pressures and at two or more temperatures, then validate against a published TVSA study.
 
-Current stage: Framework exploration and computational investigation planning.
+Second, reproduce a baseline simulation in pyDAC and compare its behaviour with this simplified model.
 
-Simulation outputs, parameter comparisons and conclusions will be added following successful execution and analysis.
+Third, add water co-adsorption.
 
-8. References
+Fourth, separate thermal from electrical energy for a more faithful net-removal analysis.
 
-Galanti, M., Roghair, I. & van Sint Annaland, M. (2026). pyDAC: Open-Source two-dimensional modeling of s-TVSA for direct air capture: experimental assessment and validity of one-dimensional approximations. ChemRxiv.
+Why It Matters
 
-pyDAC GitHub repository: https://github.com/process-intensification-lab/pyDAC
+In engineering, it is not enough to show that something can be done. One must ask whether it is worth doing, and how it might be done better. Improving one variable usually costs something elsewhere, which is exactly why modelling is valuable: it lets us find the trade-offs before we pay for them.
+
+References
+
+Galanti, M., Roghair, I. & van Sint Annaland, M. (2026). pyDAC: Open-source two-dimensional modeling of s-TVSA for direct air capture: experimental assessment and validity of one-dimensional approximations. ChemRxiv. Code: https://github.com/process-intensification-lab/pyDAC
+
+[AUTHORS] ([YEAR]). [TITLE OF ARTICLE]. [Journal]. https://www.sciencedirect.com/science/article/pii/S1383586626034453
+
+NIST/ARPA-E Database of Novel and Emerging Adsorbent Materials. CO₂ isotherm on amine-MWCNT at 303 K, digitised by S. Jang from Figure 2 of DOI: 10.1007/s13762-016-0989-0 (record NIST-MATDB-2c135149f62909a46dd7ef2f7540d645).
